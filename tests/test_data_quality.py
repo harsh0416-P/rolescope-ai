@@ -1,0 +1,47 @@
+﻿import pandas as pd
+import pytest
+
+@pytest.fixture
+def df():
+    return pd.read_csv("data/processed/clean_jobs.csv")
+
+
+def test_dataset_not_empty(df):
+    assert len(df) > 0
+
+
+def test_required_columns(df):
+    required = [
+        "job_id",
+        "job_title",
+        "location",
+        "job_url",
+        "updated_at",
+        "company"
+    ]
+    assert list(df.columns) == required
+
+
+def test_missing_values(df):
+    assert df.isnull().sum().sum() == 0
+
+
+def test_duplicate_ids(df):
+    assert df["job_id"].duplicated().sum() == 0
+
+
+def test_valid_urls(df):
+    assert df["job_url"].str.startswith("https://").all()
+
+
+def test_job_titles(df):
+    assert df["job_title"].str.strip().ne("").all()
+
+
+def test_valid_dates(df):
+    dates = pd.to_datetime(df["updated_at"], errors="coerce", utc=True)
+    assert dates.notna().all()
+
+
+def test_company_name(df):
+    assert (df["company"] == "Stripe").all()
